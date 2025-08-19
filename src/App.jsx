@@ -1,7 +1,4 @@
 import { useEffect, useState } from 'react'
-import Hello from './Hello'
-import Read from './Read'
-import Write from './Write'
 import VPN from './VPN'
 
 export default function App () {
@@ -18,19 +15,12 @@ export default function App () {
     })
   }, [])
 
-  if (route === 'hello') {
-    return <Hello enterAction={enterAction} />
-  }
-
-  if (route === 'read') {
-    return <Read enterAction={enterAction} />
-  }
-
-  if (route === 'write') {
-    return <Write enterAction={enterAction} />
-  }
-
   if (route === 'vpn') {
+    return <VPN enterAction={enterAction} />
+  }
+
+  // 默认显示VPN功能
+  if (route === '') {
     return <VPN enterAction={enterAction} />
   }
 
