@@ -41,6 +41,16 @@
           "label": "保存为文件"
         }
       ]
+    },
+    {
+      "code": "vpn",
+      "explain": "查看和管理 macOS 中的 VPN 连接",
+      "cmds": [
+        "VPN",
+        "vpn",
+        "连接VPN",
+        "断开VPN"
+      ]
     }
   ]
 }

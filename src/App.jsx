@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Hello from './Hello'
 import Read from './Read'
 import Write from './Write'
+import VPN from './VPN'
 
 export default function App () {
   const [enterAction, setEnterAction] = useState({})
@@ -27,6 +28,10 @@ export default function App () {
 
   if (route === 'write') {
     return <Write enterAction={enterAction} />
+  }
+
+  if (route === 'vpn') {
+    return <VPN enterAction={enterAction} />
   }
 
   return false
