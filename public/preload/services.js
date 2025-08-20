@@ -207,10 +207,9 @@ window.exports = {
             const vpn = itemData.vpnData
             
             if (vpn.connected) {
-              // 斷開 VPN（簡單快速）
               const success = vpnService.toggleVPN(vpn.name, vpn.connected)
               if (success) {
-                utools.showNotification(`正在斷開 VPN: ${vpn.name}`)
+                utools.showNotification(`斷開 VPN: ${vpn.name}`)
                 setTimeout(() => {
                   utools.hideMainWindow()
                 }, 2000)
@@ -241,7 +240,7 @@ window.exports = {
                       utools.hideMainWindow()
                     }, 1500)
                   } else if (result.timeout) {
-                    utools.showNotification(`VPN 連接超時: ${vpn.name} (10秒內未完成，請檢查網路或認證資訊)`)
+                    utools.showNotification(`VPN 連接超時: ${vpn.name} (請檢查網路或認證資訊)`)
                     windowClosed = true
                     setTimeout(() => {
                       utools.hideMainWindow()
