@@ -185,7 +185,6 @@ window.exports = {
           const allVPNs = vpnService.getVPNs()
           
           if (allVPNs.length === 0) {
-            handleEmptyList(callbackSetList)
             return
           }
           
