@@ -15,14 +15,14 @@ export default function App () {
     })
   }, [])
 
-  if (route === 'vpn') {
-    return <VPN enterAction={enterAction} />
+  // 根據不同的路由顯示不同功能
+  switch (route) {
+    case 'vpn':
+    case 'vpn_quick':
+    case 'vpn_status':
+      return <VPN enterAction={enterAction} />
+    case '':
+    default:
+      return <VPN enterAction={enterAction} />
   }
-
-  // 默认显示VPN功能
-  if (route === '') {
-    return <VPN enterAction={enterAction} />
-  }
-
-  return false
 }
