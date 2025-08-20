@@ -1,10 +1,6 @@
 {
-  "main": "index.html",
   "preload": "preload/services.js", 
   "logo": "logo.png",
-  "development": {
-    "main": "http://localhost:5174"
-  },
   "features": [
     {
       "code": "vpn",
@@ -17,30 +13,6 @@
         "VPN管理",
         "網路",
         "network"
-      ]
-    },
-    {
-      "code": "vpn_quick",
-      "explain": "快速連接/斷開特定 VPN",
-      "cmds": [
-        {
-          "type": "regex",
-          "label": "VPN 連接",
-          "match": "/(connect|連接|启动)\\s+(.+)/i",
-          "minLength": 5,
-          "maxLength": 50
-        }
-      ]
-    },
-    {
-      "code": "vpn_status",
-      "explain": "查看網路狀態和路由資訊",
-      "cmds": [
-        "網路狀態",
-        "network status",
-        "路由",
-        "route",
-        "網路資訊"
       ]
     }
   ]
