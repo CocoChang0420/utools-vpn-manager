@@ -50,40 +50,43 @@ const vpnService = {
   }
 }
 
+// 創建列表項目
+function createListItems(vpnList) {
+  return vpnList.map(vpn => {
+    const statusText = vpn.connected ? '✅ 已連接' : '⭕ 未連接'
+    const actionText = vpn.connected ? '點擊斷開' : '點擊連接'
+    
+    return {
+      title: vpn.name,
+      description: `${vpn.type} - ${statusText} - ${actionText}`,
+      vpnData: vpn
+    }
+  })
+}
+
+// 處理空列表情況
+function handleEmptyList(callbackSetList) {
+  callbackSetList([{
+    title: "未找到 VPN 配置",
+    description: "請先在系統設置中配置 VPN"
+  }])
+}
+
 // uTools 模板插件 list mode 配置
 window.exports = {
   "vpn": {
     mode: "list",
     args: {
-      // 進入插件時的初始化
       enter: (action, callbackSetList) => {
-        console.log('VPN 插件啟動')
-        
         try {
           const allVPNs = vpnService.getVPNs()
-          console.log('找到 VPN:', allVPNs.length, '個')
           
           if (allVPNs.length === 0) {
-            callbackSetList([{
-              title: "未找到 VPN 配置",
-              description: "請先在系統設置中配置 VPN"
-            }])
+            handleEmptyList(callbackSetList)
             return
           }
           
-          const listItems = allVPNs.map(vpn => {
-            const statusText = vpn.connected ? '✅ 已連接' : '⭕ 未連接'
-            const actionText = vpn.connected ? '點擊斷開' : '點擊連接'
-            
-            return {
-              title: vpn.name,
-              description: `${vpn.type} - ${statusText} - ${actionText}`,
-              vpnData: vpn
-            }
-          })
-          
-          console.log('設置列表項目:', listItems.length, '個')
-          callbackSetList(listItems)
+          callbackSetList(createListItems(allVPNs))
         } catch (error) {
           console.error('初始化錯誤:', error)
           callbackSetList([{
@@ -93,16 +96,12 @@ window.exports = {
         }
       },
       
-      // 搜尋功能
       search: (action, searchWord, callbackSetList) => {
         try {
           const allVPNs = vpnService.getVPNs()
           
           if (allVPNs.length === 0) {
-            callbackSetList([{
-              title: "未找到 VPN 配置",
-              description: "請先在系統設置中配置 VPN"
-            }])
+            handleEmptyList(callbackSetList)
             return
           }
           
@@ -112,28 +111,14 @@ window.exports = {
                    vpn.type.toLowerCase().includes(search)
           })
           
-          const listItems = filteredVPNs.map(vpn => {
-            const statusText = vpn.connected ? '✅ 已連接' : '⭕ 未連接'
-            const actionText = vpn.connected ? '點擊斷開' : '點擊連接'
-            
-            return {
-              title: vpn.name,
-              description: `${vpn.type} - ${statusText} - ${actionText}`,
-              vpnData: vpn
-            }
-          })
-          
-          callbackSetList(listItems)
+          callbackSetList(createListItems(filteredVPNs))
         } catch (error) {
           console.error('搜尋錯誤:', error)
         }
       },
       
-      // 選擇項目時的處理
       select: (action, itemData, callbackSetList) => {
         try {
-          console.log('選擇項目:', itemData)
-          
           if (itemData.vpnData) {
             const vpn = itemData.vpnData
             const success = vpnService.toggleVPN(vpn.name, vpn.connected)
@@ -155,8 +140,7 @@ window.exports = {
         }
       },
       
-      // 搜尋框占位符
-      placeholder: "搜尋 VPN..."
+      placeholder: "若此處查無 VPN 請先至作業系統中添加設定"
     }
   }
 }
