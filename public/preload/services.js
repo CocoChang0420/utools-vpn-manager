@@ -72,32 +72,90 @@ function handleEmptyList(callbackSetList) {
   }])
 }
 
+// 全局變量
+let currentCallbackSetList = null
+let lastVPNState = null
+let refreshTimer = null
+
+// 載入 VPN 列表的共用函數
+function loadVPNList(callbackSetList) {
+  try {
+    const allVPNs = vpnService.getVPNs()
+    
+    // 儲存當前狀態用於比較
+    lastVPNState = JSON.stringify(allVPNs)
+    
+    if (allVPNs.length === 0) {
+      handleEmptyList(callbackSetList)
+      return
+    }
+    
+    callbackSetList(createListItems(allVPNs))
+  } catch (error) {
+    console.error('載入 VPN 列表錯誤:', error)
+    callbackSetList([{
+      title: "插件錯誤",
+      description: `錯誤: ${error.message}`
+    }])
+  }
+}
+
+// 檢查 VPN 狀態是否有變化
+function checkVPNStateChange() {
+  if (!currentCallbackSetList) return
+  
+  try {
+    const currentVPNs = vpnService.getVPNs()
+    const currentState = JSON.stringify(currentVPNs)
+    
+    if (currentState !== lastVPNState) {
+      console.log('檢測到 VPN 狀態變化，刷新列表')
+      loadVPNList(currentCallbackSetList)
+    }
+  } catch (error) {
+    console.error('檢查 VPN 狀態錯誤:', error)
+  }
+}
+
+// 啟動定期檢查
+function startVPNMonitoring() {
+  if (refreshTimer) {
+    clearInterval(refreshTimer)
+  }
+  
+  // 每 2 秒檢查一次 VPN 狀態變化
+  refreshTimer = setInterval(checkVPNStateChange, 2000)
+  console.log('啟動 VPN 狀態監控')
+}
+
+// 停止定期檢查
+function stopVPNMonitoring() {
+  if (refreshTimer) {
+    clearInterval(refreshTimer)
+    refreshTimer = null
+    console.log('停止 VPN 狀態監控')
+  }
+}
+
 // uTools 模板插件 list mode 配置
 window.exports = {
   "vpn": {
     mode: "list",
     args: {
+      // 每次進入插件時都重新載入最新的 VPN 資料
       enter: (action, callbackSetList) => {
-        try {
-          const allVPNs = vpnService.getVPNs()
-          
-          if (allVPNs.length === 0) {
-            handleEmptyList(callbackSetList)
-            return
-          }
-          
-          callbackSetList(createListItems(allVPNs))
-        } catch (error) {
-          console.error('初始化錯誤:', error)
-          callbackSetList([{
-            title: "插件錯誤",
-            description: `錯誤: ${error.message}`
-          }])
-        }
+        console.log('進入插件，載入最新 VPN 資料')
+        currentCallbackSetList = callbackSetList
+        loadVPNList(callbackSetList)
+        
+        // 啟動 VPN 狀態監控
+        startVPNMonitoring()
       },
       
+      // 搜尋時也重新載入最新資料
       search: (action, searchWord, callbackSetList) => {
         try {
+          // 每次搜尋都重新獲取最新的 VPN 狀態
           const allVPNs = vpnService.getVPNs()
           
           if (allVPNs.length === 0) {
@@ -143,4 +201,14 @@ window.exports = {
       placeholder: "若此處查無 VPN 請先至作業系統中添加設定"
     }
   }
+}
+
+// 監聽插件退出事件，清理定時器
+if (typeof utools !== 'undefined') {
+  utools.onPluginOut(() => {
+    console.log('插件退出，清理監控')
+    stopVPNMonitoring()
+    currentCallbackSetList = null
+    lastVPNState = null
+  })
 }
