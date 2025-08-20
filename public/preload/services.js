@@ -45,6 +45,21 @@ const vpnService = {
       return true
     } catch (error) {
       console.error(`VPN 操作失敗:`, error.message)
+      
+      // 根據錯誤類型提供更具體的通知
+      let message = `VPN 操作失敗: ${name}`
+      
+      if (error.code === 'TIMEOUT') {
+        message = `VPN 操作超時: ${name} (10秒內未完成)`
+      } else if (error.message.includes('timeout')) {
+        message = `VPN 操作超時: ${name} (請檢查網路連接)`
+      } else if (error.message.includes('No such file')) {
+        message = `VPN 配置錯誤: ${name} (找不到配置)`
+      } else {
+        message = `VPN 操作失敗: ${name} (${error.message})`
+      }
+      
+      utools.showNotification(message)
       return false
     }
   }
@@ -181,16 +196,24 @@ window.exports = {
             const vpn = itemData.vpnData
             const success = vpnService.toggleVPN(vpn.name, vpn.connected)
             
-            const message = vpn.connected 
-              ? (success ? `已斷開 VPN: ${vpn.name}` : `斷開失敗: ${vpn.name}`)
-              : (success ? `正在連接 VPN: ${vpn.name}` : `連接失敗: ${vpn.name}`)
-            
-            utools.showNotification(message)
-            
             if (success) {
+              const message = vpn.connected 
+                ? `正在斷開 VPN: ${vpn.name}`
+                : `正在連接 VPN: ${vpn.name}...`
+              
+              utools.showNotification(message)
+              
+              // 因為 scutil 是非同步的，延長一點時間讓用戶看到狀態變化
               setTimeout(() => {
                 utools.hideMainWindow()
-              }, 1500)
+              }, 2500) // 從 1500ms 增加到 2500ms
+              
+            } else {
+              const message = vpn.connected 
+                ? `斷開 VPN 失敗: ${vpn.name}`
+                : `連接 VPN 失敗: ${vpn.name}`
+              
+              utools.showNotification(message)
             }
           }
         } catch (error) {
