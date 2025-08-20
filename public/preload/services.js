@@ -29,8 +29,8 @@ const vpnService = {
 
       return vpnList
     } catch (error) {
-      console.error('獲取 VPN 列表失敗:', error)
-      utools.showNotification(`獲取 VPN 列表失敗: ${error.message}`)
+      console.error('获取 VPN 列表失败:', error)
+      utools.showNotification(`获取 VPN 列表失败: ${error.message}`)
       return []
     }
   },
@@ -44,8 +44,8 @@ const vpnService = {
       execSync(command, { timeout: 3000 }) 
       return true
     } catch (error) {
-      console.error(`VPN 操作失敗:`, error.message)      
-      utools.showNotification(`VPN 操作失敗: ${name} (${error.message})`)
+      console.error(`VPN 操作失败:`, error.message)      
+      utools.showNotification(`VPN 操作失败: ${name} (${error.message})`)
       return false
     }
   },
@@ -56,7 +56,7 @@ const vpnService = {
       const vpn = vpns.find(v => v.name === name)
       return vpn ? vpn.connected : false
     } catch (error) {
-      console.error('檢查 VPN 連接狀態失敗:', error)
+      console.error('检查 VPN 连接状态失败:', error)
       return false
     }
   },
@@ -108,7 +108,7 @@ function createListItems(vpnList) {
 function handleEmptyList(callbackSetList) {
   callbackSetList([{
     title: "未找到 VPN 配置",
-    description: "請先在系統設置中配置 VPN"
+      description: "请先在系统设置中配置 VPN"
   }])
 }
 
@@ -129,10 +129,10 @@ function loadVPNList(callbackSetList) {
     
     callbackSetList(createListItems(allVPNs))
   } catch (error) {
-    console.error('載入 VPN 列表錯誤:', error)
+    console.error('加载 VPN 列表错误:', error)
     callbackSetList([{
-      title: "插件錯誤",
-      description: `錯誤: ${error.message}`
+      title: "插件错误",
+      description: `错误: ${error.message}`
     }])
   }
 }
@@ -148,7 +148,7 @@ function checkVPNStateChange() {
       loadVPNList(currentCallbackSetList)
     }
   } catch (error) {
-    console.error('檢查 VPN 狀態錯誤:', error)
+    console.error('检查 VPN 状态错误:', error)
   }
 }
 
@@ -171,7 +171,7 @@ window.exports = {
   "vpn": {
     mode: "list",
     args: {
-      placeholder: "若此處查無 VPN 請先至作業系統中添加設定",
+      placeholder: "若此处未找到 VPN，请先在操作系统中添加设置",
 
       enter: (action, callbackSetList) => {
         currentCallbackSetList = callbackSetList
@@ -196,7 +196,7 @@ window.exports = {
           
           callbackSetList(createListItems(filteredVPNs))
         } catch (error) {
-          console.error('搜尋錯誤:', error)
+          console.error('搜索错误:', error)
         }
       },
       
@@ -208,18 +208,18 @@ window.exports = {
             if (vpn.connected) {
               const success = vpnService.toggleVPN(vpn.name, vpn.connected)
               if (success) {
-                utools.showNotification(`斷開 VPN: ${vpn.name}`)
+                utools.showNotification(`断开 VPN: ${vpn.name}`)
                 setTimeout(() => {
                   utools.hideMainWindow()
                 }, 2000)
               } else {
-                utools.showNotification(`斷開 VPN 失敗: ${vpn.name}`)
+                utools.showNotification(`断开 VPN 失败: ${vpn.name}`)
               }
             } else {
               // 連接 VPN（需要檢查 timeout）
               const success = vpnService.toggleVPN(vpn.name, vpn.connected)
               if (success) {
-                utools.showNotification(`正在連接 VPN: ${vpn.name}...`)
+                utools.showNotification(`正在连接 VPN: ${vpn.name}...`)
                 
                 // 使用標誌來追蹤是否已經關閉
                 let windowClosed = false
@@ -233,28 +233,28 @@ window.exports = {
                   }
                                     
                   if (result.success) {
-                    utools.showNotification(`VPN 連接成功: ${vpn.name}`)
+                    utools.showNotification(`VPN 连接成功: ${vpn.name}`)
                     windowClosed = true
                     setTimeout(() => {
                       utools.hideMainWindow()
                     }, 1500)
                   } else if (result.timeout) {
-                    utools.showNotification(`VPN 連接超時: ${vpn.name} (請檢查網路或認證資訊)`)
+                    utools.showNotification(`VPN 连接超时: ${vpn.name} (请检查网络或认证信息)`)
                     windowClosed = true
                     setTimeout(() => {
                       utools.hideMainWindow()
                     }, 3000)
                   } else {
-                    utools.showNotification(`VPN 連接狀態未知: ${vpn.name}`)
+                    utools.showNotification(`VPN 连接状态未知: ${vpn.name}`)
                     windowClosed = true
                     setTimeout(() => {
                       utools.hideMainWindow()
                     }, 2000)
                   }
                 }).catch(error => {
-                  console.error('waitForVPNConnection Promise 錯誤:', error)
+                  console.error('waitForVPNConnection Promise 错误:', error)
                   if (!windowClosed) {
-                    utools.showNotification(`VPN 連接檢查失敗: ${vpn.name}`)
+                    utools.showNotification(`VPN 连接检查失败: ${vpn.name}`)
                     windowClosed = true
                     setTimeout(() => {
                       utools.hideMainWindow()
@@ -265,7 +265,7 @@ window.exports = {
                 // 11秒後如果還沒有結果才提示並關閉（給 10秒超時檢查機會）
                 setTimeout(() => {
                   if (!windowClosed) {
-                    utools.showNotification(`VPN 狀態未明，請稍後檢查`)
+                    utools.showNotification(`VPN 状态不明，请稍后检查`)
                     windowClosed = true
                     setTimeout(() => {
                       utools.hideMainWindow()
@@ -274,12 +274,12 @@ window.exports = {
                 }, 11000)
                 
               } else {
-                utools.showNotification(`連接 VPN 失敗: ${vpn.name}`)
+                utools.showNotification(`连接 VPN 失败: ${vpn.name}`)
               }
             }
           }
         } catch (error) {
-          console.error('選擇錯誤:', error)
+          console.error('选择错误:', error)
         }
       },
     }
