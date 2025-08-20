@@ -216,20 +216,20 @@ window.exports = {
                 utools.showNotification(`断开 VPN 失败: ${vpn.name}`)
               }
             } else {
-              // 連接 VPN（需要檢查 timeout）
+              // 连接 VPN（需要检查 timeout）
               const success = vpnService.toggleVPN(vpn.name, vpn.connected)
               if (success) {
                 utools.showNotification(`正在连接 VPN: ${vpn.name}...`)
                 
-                // 使用標誌來追蹤是否已經關閉
+                // 使用标志来追踪是否已经关闭
                 let windowClosed = false
                 
-                // 開始等待連接完成，檢查 10 秒 timeout
+                // 开始等待连接完成，检查 10 秒 timeout
                 const connectionPromise = vpnService.waitForVPNConnection(vpn.name, 10000)
             
                 connectionPromise.then(result => {                  
                   if (windowClosed) {
-                    return // 避免重複操作
+                    return // 避免重复操作
                   }
                                     
                   if (result.success) {
@@ -262,7 +262,7 @@ window.exports = {
                   }
                 })
                 
-                // 11秒後如果還沒有結果才提示並關閉（給 10秒超時檢查機會）
+                // 11秒后如果还没有结果才提示并关闭（给 10秒超时检查机会）
                 setTimeout(() => {
                   if (!windowClosed) {
                     utools.showNotification(`VPN 状态不明，请稍后检查`)
